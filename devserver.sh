@@ -1,3 +1,8 @@
-#!/bin/sh
+#!/bin/bash
+
+# Activate the virtual environment
 source .venv/bin/activate
-python -u -m flask --app main run -p $PORT --debug
+
+# Change to the backend directory and run the app
+cd backend
+python app.py

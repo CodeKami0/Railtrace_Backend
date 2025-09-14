@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code UID System</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 2em;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1em;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .hidden { display: none; }
+        #qr-code-container img {
+            max-width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Submit Data</h1>
+        <form id="data-form">
+            <label for="name">Name:</label><br>
+            <input type="text" id="name" name="name"><br><br>
+            <label for="email">Email:</label><br>
+            <input type="email" id="email" name="email"><br><br>
+            <button type="submit">Submit</button>
+        </form>
+        <div id="result-container" class="hidden">
+            <h2>Success!</h2>
+            <p><strong>UID:</strong> <span id="uid"></span></p>
+            <div id="qr-code-container">
+                <p><strong>QR Code:</strong></p>
+                <img id="qr-code" src="" alt="QR Code">
+            </div>
+        </div>
+
+        <hr>
+
+        <h1>Verify UID</h1>
+        <form id="verify-form">
+            <label for="verify-uid">Enter UID:</label><br>
+            <input type="text" id="verify-uid" name="verify-uid"><br><br>
+            <button type="submit">Verify</button>
+        </form>
+        <div id="verification-result" class="hidden">
+             <h2>Verification Result:</h2>
+             <pre id="verified-data"></pre>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('data-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+
+            const response = await fetch('/api/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ name, email }),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                document.getElementById('uid').textContent = result.uid;
+                document.getElementById('qr-code').src = result.qr_code_url;
+                document.getElementById('result-container').classList.remove('hidden');
+            } else {
+                alert('Error: ' + result.error);
+            }
+        });
+
+        document.getElementById('verify-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const uid = document.getElementById('verify-uid').value;
+            const verificationResultDiv = document.getElementById('verification-result');
+            const verifiedDataDiv = document.getElementById('verified-data');
+
+            const response = await fetch(`/api/verify/${uid}`);
+            const result = await response.json();
+
+            if (response.ok) {
+                verifiedDataDiv.textContent = JSON.stringify(result, null, 2);
+                verificationResultDiv.classList.remove('hidden');
+            } else {
+                verifiedDataDiv.textContent = `Error: ${result.error}`;
+                verificationResultDiv.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
